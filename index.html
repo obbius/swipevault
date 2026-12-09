@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SwipeVault</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d23;--muted:#9da2ae;--line:#30333c;--white:#f7f7fa;--pink:#ff5478;--green:#50d6a0;--gold:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24212b 0,#101114 55%);color:var(--white);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:560px;margin:auto;padding:18px 0 30px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-size:22px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--pink)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:20px}
+h1{font-size:30px;line-height:1.08;letter-spacing:-1px;margin:8px 0}.sub{color:var(--muted);line-height:1.5;margin:8px 0 20px}.panel{background:#1b1d23ef;border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.primary,.secondary,.action{border:0;border-radius:14px;padding:15px 17px;font-size:15px;font-weight:750;cursor:pointer}.primary{background:var(--pink);color:white;width:100%}.secondary{background:#2a2d36;color:white;border:1px solid #3a3e49}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.stat{background:#202229;border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:3px}
+#stage{display:none}.progress{height:5px;background:#30333c;border-radius:9px;overflow:hidden;margin:12px 0 16px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),#b38aff);width:0}
+.photo{height:min(56vh,540px);min-height:290px;background:#090a0d;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;border:1px solid #3a3d46;touch-action:pan-y}.photo img,.photo video{max-width:100%;max-height:100%;object-fit:contain}.counter{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:10px 2px}.filename{position:absolute;bottom:0;left:0;right:0;padding:26px 12px 10px;background:linear-gradient(transparent,#000b);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.action{padding:13px 5px;background:#262932;color:white;border:1px solid #414550}.action b{display:block;font-size:21px;margin-bottom:3px}.action small{font-size:11px;color:#c2c5ce}.delete b{color:var(--pink)}.keep b{color:var(--green)}.hide b{color:var(--gold)}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.note{border-left:3px solid var(--gold);padding:10px 12px;background:#2b251c;border-radius:0 10px 10px 0;color:#f2dfbc;font-size:12px;line-height:1.5;margin-top:12px}
+.queue{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.queue:last-child{border:0}.muted{color:var(--muted)}.footer{text-align:center;color:#777d89;font-size:11px;line-height:1.5;margin:22px 0}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">Swipe<span>Vault</span></div><div class="tag">PRIVATE • ON YOUR DEVICE</div></header>
+<section id="start">
+<h1>Your camera roll.<br>Under control.</h1><p class="sub">A simple, swipe-style way to sort a batch of photos and videos. Choose what to keep, mark for deletion, or flag to hide.</p>
+<div class="panel"><div style="font-weight:750;margin-bottom:8px">Start with a batch</div><button class="primary" id="pick">＋ Choose photos &amp; videos</button><input id="files" type="file" accept="image/*,video/*" multiple hidden><div class="hint">Choose items from your iPhone photo library. Your media stays on your device; this app does not upload it.</div></div>
+<div class="panel"><b>How the swipes work</b><div class="queue"><span>← Left</span><b style="color:var(--pink)">Mark to delete</b></div><div class="queue"><span>→ Right</span><b style="color:var(--green)">Keep</b></div><div class="queue"><span>↑ Up</span><b style="color:var(--gold)">Mark to hide</b></div><div class="hint">You can also use the buttons. Undo reverses your last decision.</div></div>
+<div class="note">Important iPhone limitation: a website cannot directly delete originals or move them into Apple's Hidden album. SwipeVault records your choices; you complete those actions in the Photos app.</div>
+</section>
+<section id="stage">
+<div class="stats"><div class="stat"><div class="num" id="leftCount">0</div><div class="lab">REMAINING</div></div><div class="stat"><div class="num" id="doneCount">0</div><div class="lab">REVIEWED</div></div><div class="stat"><div class="num" id="keepCount">0</div><div class="lab">TO KEEP</div></div></div>
+<div class="progress"><i id="bar"></i></div><div class="counter"><span id="position">Item 1</span><span id="kind">PHOTO</span></div>
+<div class="photo" id="photo"><div class="muted">Choose a batch to begin</div></div>
+<div class="controls"><button class="action delete" id="del"><b>×</b><small>DELETE</small></button><button class="action hide" id="hide"><b>↑</b><small>HIDE</small></button><button class="action keep" id="keep"><b>♥</b><small>KEEP</small></button></div>
+<div class="row" style="margin-top:12px"><button class="secondary" id="undo">↶ Undo</button><button class="secondary" id="finish">Review decisions</button><button class="secondary" id="restart">New batch</button></div>
+</section>
+<section id="summary" class="hidden"><h1>Batch complete.</h1><p class="sub">Your decisions are ready to review. Nothing has been deleted or hidden.</p>
+<div class="stats"><div class="stat"><div class="num" id="sDelete">0</div><div class="lab">MARKED DELETE</div></div><div class="stat"><div class="num" id="sKeep">0</div><div class="lab">KEEP</div></div><div class="stat"><div class="num" id="sHide">0</div><div class="lab">MARKED HIDE</div></div></div>
+<div class="panel"><b>Review your decisions</b><div class="hint">Use these lists as a checklist while completing the actions in Apple Photos.</div><div id="lists"></div></div>
+<div class="note">To delete: select the marked items in Photos and delete them. To hide: select the marked items, tap •••, then choose Hide. Check carefully before confirming deletion.</div>
+<div class="row" style="margin-top:14px"><button class="secondary" id="back">Back to sorting</button><button class="primary" id="again">Start another batch</button></div></section>
+<div class="footer">SwipeVault is a private browser-based sorting aid. Media previews are temporary and decisions are saved only in this open session.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let items=[],index=0,history=[],urls=[];
+function cleanup(){urls.forEach(URL.revokeObjectURL);urls=[]}
+function show(which){$('start').style.display=which==='start'?'block':'none';$('stage').style.display=which==='stage'?'block':'none';$('summary').classList.toggle('hidden',which!=='summary')}
+$('pick').onclick=()=>$('files').click();
+$('files').onchange=e=>{cleanup();items=Array.from(e.target.files||[]).map((file,n)=>({file,name:file.name,kind:file.type.startsWith('video/')?'VIDEO':'PHOTO',url:URL.createObjectURL(file),choice:null,id:n}));urls=items.map(x=>x.url);for(let i=items.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}index=0;history=[];if(!items.length)return;show('stage');render();e.target.value=''};
+function counts(){let c={keep:0,delete:0,hide:0};items.forEach(x=>{if(x.choice)c[x.choice]++});return c}
+function render(){if(index>=items.length){complete();return}let x=items[index];$('photo').innerHTML='';let el=document.createElement(x.kind==='VIDEO'?'video':'img');el.src=x.url;if(x.kind==='VIDEO'){el.controls=true;el.playsInline=true}else el.alt=x.name;$('photo').append(el);let cap=document.createElement('div');cap.className='filename';cap.textContent=x.name;$('photo').append(cap);$('position').textContent='Item '+(index+1)+' of '+items.length;$('kind').textContent=x.kind;let c=counts();$('leftCount').textContent=items.length-index;$('doneCount').textContent=history.length;$('keepCount').textContent=c.keep;$('bar').style.width=(index/items.length*100)+'%';$('undo').disabled=!history.length}
+function decide(choice){if(index>=items.length)return;history.push({index,choice});items[index].choice=choice;index++;render()}
+function undo(){if(!history.length)return;let h=history.pop();index=h.index;items[index].choice=null;show('stage');render()}
+$('del').onclick=()=>decide('delete');$('keep').onclick=()=>decide('keep');$('hide').onclick=()=>decide('hide');$('undo').onclick=undo;$('back').onclick=()=>{show('stage');render()};$('finish').onclick=complete;
+function complete(){let c=counts();$('sDelete').textContent=c.delete;$('sKeep').textContent=c.keep;$('sHide').textContent=c.hide;let out='';[['delete','Marked to delete'],['hide','Marked to hide'],['keep','Keep']].forEach(([key,label])=>{let chosen=items.filter(x=>x.choice===key);out+='<div class="queue"><b>'+label+'</b><b>'+chosen.length+'</b></div>';chosen.forEach(x=>{out+='<div class="queue"><span>'+escapeHtml(x.name)+'</span><span class="muted">'+x.kind+'</span></div>'})});$('lists').innerHTML=out;show('summary')}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('restart').onclick=$('again').onclick=()=>{cleanup();items=[];index=0;history=[];$('files').value='';show('start')};
+let sx=0,sy=0;$('photo').addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});
+$('photo').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))decide(dx>0?'keep':'delete');else if(dy< -55)decide('hide')},{passive:true});
+show('start');
+</script></body></html>
